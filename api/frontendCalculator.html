@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Branding Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+
+        .progress-step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #6b7280;
+            position: relative;
+        }
+
+        .progress-step.active {
+            background: #6366f1;
+            color: white;
+        }
+
+        .progress-step.completed {
+            background: #10b981;
+            color: white;
+        }
+
+        .progress-line {
+            height: 2px;
+            background: #e5e7eb;
+            flex: 1;
+        }
+
+        .progress-line.completed {
+            background: #10b981;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+
+        .step-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: #6366f1;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #6366f1;
+        }
+
+        .help-text {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 6px;
+        }
+
+        .btn {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .product-info {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .product-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .product-vendor {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 25px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span>🎨</span>
+                Branding Calculator
+            </h1>
+            <p>Customize your product with professional branding options</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-step active" id="step1-indicator">1</div>
+            <div class="progress-line" id="line1"></div>
+            <div class="progress-step" id="step2-indicator">2</div>
+            <div class="progress-line" id="line2"></div>
+            <div class="progress-step" id="step3-indicator">3</div>
+            <div class="progress-line" id="line3"></div>
+            <div class="progress-step" id="step4-indicator">4</div>
+        </div>
+
+        <div id="error-message" class="alert alert-error hidden"></div>
+        <div id="success-message" class="alert alert-success hidden"></div>
+
+        <!-- Step 1: Product Details -->
+        <div id="step1" class="card">
+            <h2 class="step-title">
+                <span class="step-number">1</span>
+                Product Details
+            </h2>
+            
+            <div id="product-info" class="product-info hidden">
+                <div class="product-title" id="product-title"></div>
+                <div class="product-vendor" id="product-vendor"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="variant-select">Select Variant</label>
+                <select id="variant-select">
+                    <option value="">Choose size and color...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" min="1" value="50" />
+                <div class="help-text">Minimum order quantities may apply for branding</div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn" onclick="nextStep()">
+                    Next →
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Branding Positions -->
+        <div id="step2" class="card hidden">
+            <h2 class="step-title">
+                <span class="step-number">2</span>
+                Select Branding Positions
+            </h2>
+            
+            <div id="positions-container">
+                <!-- Positions will be loaded here -->
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="previousStep()">← Back</button>
+                <button class="btn" onclick="nextStep()">Next →</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Branding Methods -->
+        <div id="step3" class="card hidden">
+            <h2 class="step-title">
+                <span class="step-number">3</span>
+                Choose Branding Methods
+            </h2>
+            
+            <div id="methods-container">
+                <!-- Methods will be loaded here -->
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="previousStep()">← Back</button>
+                <button class="btn" onclick="nextStep()">Next →</button>
+            </div>
+        </div>
+
+        <!-- Step 4: Quote -->
+        <div id="step4" class="card hidden">
+            <h2 class="step-title">
+                <span class="step-number">4</span>
+                Your Quote
+            </h2>
+            
+            <div id="quote-container">
+                <!-- Quote will be displayed here -->
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-secondary" onclick="previousStep()">← Back</button>
+                <button class="btn" onclick="generateQuote()">
+                    <span class="loading hidden" id="quote-loading"></span>
+                    Get Final Quote
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let productData = null;
+        let selectedPositions = [];
+        let selectedMethods = [];
+        let brandingSelections = [];
+
+        // Initialize the calculator
+        function init() {
+            // Get product ID from URL parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('product_id');
+            
+            if (!productId) {
+                showError('Product ID not provided');
+                return;
+            }
+
+            loadProductConfiguration(productId);
+        }
+
+        // Load product configuration
+        async function loadProductConfiguration(productId) {
+            try {
+                const response = await fetch(`/api/branding/configure/${productId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    productData = data;
+                    displayProductInfo(data.product);
+                    populateVariants(data.product.variants);
+                } else {
+                    showError('Failed to load product configuration');
+                }
+            } catch (error) {
+                showError('Error loading product: ' + error.message);
+            }
+        }
+
+        // Display product information
+        function displayProductInfo(product) {
+            document.getElementById('product-title').textContent = product.title;
+            document.getElementById('product-vendor').textContent = `by ${product.vendor}`;
+            document.getElementById('product-info').classList.remove('hidden');
+        }
+
+        // Populate variant dropdown
+        function populateVariants(variants) {
+            const select = document.getElementById('variant-select');
+            select.innerHTML = '<option value="">Choose size and color...</option>';
+            
+            variants.forEach(variant => {
+                const option = document.createElement('option');
+                option.value = variant.id;
+                option.textContent = `${variant.title} - R${parseFloat(variant.price).toFixed(2)}`;
+                select.appendChild(option);
+            });
+        }
+
+        // Step navigation
+        function nextStep() {
+            if (validateCurrentStep()) {
+                if (currentStep < 4) {
+                    currentStep++;
+                    showStep(currentStep);
+                    updateProgressBar();
+                }
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
+                updateProgressBar();
+            }
+        }
+
+        function showStep(step) {
+            // Hide all steps
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`step${i}`).classList.add('hidden');
+            }
+            
+            // Show current step
+            document.getElementById(`step${step}`).classList.remove('hidden');
+        }
+
+        function updateProgressBar() {
+            for (let i = 1; i <= 4; i++) {
+                const indicator = document.getElementById(`step${i}-indicator`);
+                const line = document.getElementById(`line${i}`);
+                
+                indicator.classList.remove('active', 'completed');
+                if (line) line.classList.remove('completed');
+                
+                if (i < currentStep) {
+                    indicator.classList.add('completed');
+                    if (line) line.classList.add('completed');
+                } else if (i === currentStep) {
+                    indicator.classList.add('active');
+                }
+            }
+        }
+
+        // Validation
+        function validateCurrentStep() {
+            switch (currentStep) {
+                case 1:
+                    const variant = document.getElementById('variant-select').value;
+                    const quantity = document.getElementById('quantity').value;
+                    
+                    if (!variant) {
+                        showError('Please select a product variant');
+                        return false;
+                    }
+                    
+                    if (!quantity || quantity < 1) {
+                        showError('Please enter a valid quantity');
+                        return false;
+                    }
+                    
+                    return true;
+                    
+                case 2:
+                    if (selectedPositions.length === 0) {
+                        showError('Please select at least one branding position');
+                        return false;
+                    }
+                    return true;
+                    
+                case 3:
+                    if (selectedMethods.length === 0) {
+                        showError('Please select branding methods for all positions');
+                        return false;
+                    }
+                    return true;
+                    
+                default:
+                    return true;
+            }
+        }
+
+        // Generate quote
+        async function generateQuote() {
+            const loadingSpinner = document.getElementById('quote-loading');
+            loadingSpinner.classList.remove('hidden');
+            
+            try {
+                const variantId = document.getElementById('variant-select').value;
+                const quantity = parseInt(document.getElementById('quantity').value);
+                
+                const response = await fetch('/api/branding/quote', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        productId: productData.product.id,
+                        variantId: variantId,
+                        quantity: quantity,
+                        brandingSelections: brandingSelections
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayQuote(data.quote);
+                    showSuccess('Quote generated successfully!');
+                } else {
+                    showError('Failed to generate quote: ' + data.error);
+                }
+            } catch (error) {
+                showError('Error generating quote: ' + error.message);
+            } finally {
+                loadingSpinner.classList.add('hidden');
+            }
+        }
+
+        // Display quote
+        function displayQuote(quote) {
+            const container = document.getElementById('quote-container');
+            container.innerHTML = `
+                <div class="quote-summary">
+                    <h3>Quote Summary</h3>
+                    <p><strong>Base Price:</strong> R${quote.basePrice.toFixed(2)} × ${quote.quantity}</p>
+                    <p><strong>Subtotal:</strong> R${quote.subtotal.toFixed(2)}</p>
+                    <p><strong>Branding Cost:</strong> R${quote.branding.totalCost.toFixed(2)}</p>
+                    <p><strong>VAT (15%):</strong> R${quote.vat.toFixed(2)}</p>
+                    <hr>
+                    <p><strong>Total:</strong> R${quote.total.toFixed(2)}</p>
+                </div>
+            `;
+        }
+
+        // Utility functions
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+            
+            // Hide success message
+            document.getElementById('success-message').classList.add('hidden');
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('success-message');
+            successDiv.textContent = message;
+            successDiv.classList.remove('hidden');
+            
+            // Hide error message
+            document.getElementById('error-message').classList.add('hidden');
+        }
+
+        function hideMessages() {
+            document.getElementById('error-message').classList.add('hidden');
+            document.getElementById('success-message').classList.add('hidden');
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

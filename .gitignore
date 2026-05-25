@@ -1,0 +1,27 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Sensitive / internal files
+*.txt
+*.pdf
+*.mht
+*.bak
+*.backup
+AGENT.md
+CLAUDE_CODE_BRIEF.md
+HANDOFF.md
+polish*.txt
+*chat*.txt
+*dump*.txt
+*export*.txt
+debug.*
+.claude/
+dist/

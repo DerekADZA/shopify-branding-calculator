@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Find Product Handles</title>
+</head>
+<body>
+    <h1>Product Handle Finder</h1>
+    <div id="results"></div>
+    
+    <script>
+        // Common handle variations to try
+        const possibleHandles = [
+            // Embroidery variations
+            'embroidery-services',
+            'embroidery-service', 
+            'embroideryservices',
+            'embroidery',
+            
+            // Screen print variations
+            'screen-print-services',
+            'screen-print-service',
+            'screenprint-services',
+            'screen-printing-services',
+            'screenprinting-services',
+            
+            // Pad print variations
+            'pad-print-services',
+            'pad-print-service',
+            'padprint-services',
+            'pad-printing-services',
+            
+            // Laser variations
+            'laser-engraving-services',
+            'laser-engraving-service',
+            'laser-services',
+            'laser-engraving',
+            
+            // Digital variations
+            'digital-printing-services',
+            'digital-printing-service',
+            'digital-services',
+            'digital-printing',
+            
+            // Setup variations
+            'setup-fees',
+            'setup-fee',
+            'setupfees',
+            'setup',
+            'branding-setup',
+            'branding-setup-fee',
+            
+            // Other variations
+            'other-branding-services',
+            'other-branding-service',
+            'branding-services',
+            'branding-service'
+        ];
+        
+        const results = document.getElementById('results');
+        
+        async function testHandle(handle) {
+            try {
+                console.log(`Testing: /products/${handle}.js`);
+                const response = await fetch(`/products/${handle}.js`);
+                
+                if (response.ok) {
+                    const product = await response.json();
+                    return {
+                        handle,
+                        found: true,
+                        title: product.title,
+                        variants: product.variants.length,
+                        status: response.status
+                    };
+                } else {
+                    return {
+                        handle,
+                        found: false,
+                        status: response.status
+                    };
+                }
+            } catch (err) {
+                return {
+                    handle,
+                    found: false,
+                    error: err.message
+                };
+            }
+        }
+        
+        async function findAllHandles() {
+            results.innerHTML = '<p>🔍 Testing product handles...</p>';
+            
+            const foundProducts = [];
+            const notFound = [];
+            
+            for (const handle of possibleHandles) {
+                const result = await testHandle(handle);
+                
+                if (result.found) {
+                    foundProducts.push(result);
+                    console.log(`✅ Found: ${handle} -> ${result.title}`);
+                } else {
+                    notFound.push(result);
+                    console.log(`❌ Not found: ${handle} (${result.status || result.error})`);
+                }
+                
+                // Add small delay to avoid rate limiting
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            // Display results
+            let html = '<h2>🎯 Found Products:</h2>';
+            if (foundProducts.length > 0) {
+                foundProducts.forEach(product => {
+                    html += `<div style="background: #e8f5e8; padding: 10px; margin: 5px 0; border-radius: 5px;">
+                        <strong>✅ ${product.handle}</strong><br>
+                        Title: ${product.title}<br>
+                        Variants: ${product.variants}<br>
+                        URL: /products/${product.handle}.js
+                    </div>`;
+                });
+            } else {
+                html += '<p style="color: red;">❌ No products found with any of the tested handles.</p>';
+            }
+            
+            html += '<h2>❌ Not Found:</h2>';
+            html += `<p>${notFound.length} handles returned 404 or errors</p>`;
+            
+            html += '<h2>📋 Update Your Calculator:</h2>';
+            if (foundProducts.length > 0) {
+                html += '<p>Update the productHandleMap in your calculator with these handles:</p>';
+                html += '<pre style="background: #f5f5f5; padding: 10px; border-radius: 5px;">';
+                html += 'const productHandleMap = {\n';
+                foundProducts.forEach(product => {
+                    const methodType = product.title.toLowerCase().includes('embroidery') ? 'EM' :
+                                     product.title.toLowerCase().includes('screen') ? 'SP' :
+                                     product.title.toLowerCase().includes('pad') ? 'PP' :
+                                     product.title.toLowerCase().includes('laser') ? 'LA' :
+                                     product.title.toLowerCase().includes('digital') ? 'DP' :
+                                     product.title.toLowerCase().includes('setup') ? 'SETUP' : 'OTHER';
+                    
+                    if (methodType !== 'OTHER') {
+                        html += `  '${methodType}': '${product.handle}',\n`;
+                    }
+                });
+                html += '};</pre>';
+            }
+            
+            results.innerHTML = html;
+        }
+        
+        // Run the test
+        findAllHandles();
+    </script>
+</body>
+</html>

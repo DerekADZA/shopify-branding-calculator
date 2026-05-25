@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading States Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background: #0077be;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #005a9e;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔄 Loading States Test</h1>
+        
+        <div class="test-section">
+            <h2>1. Position Loading State</h2>
+            <button onclick="testPositionLoading()">Test Position Loading</button>
+            <div id="positions-container"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>2. Method Loading State</h2>
+            <button onclick="testMethodLoading()">Test Method Loading</button>
+            <div id="methods-container"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>3. Quote Loading State</h2>
+            <button onclick="testQuoteLoading()">Test Quote Loading</button>
+            <div id="quote-container"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>4. Add to Cart Loading State</h2>
+            <button onclick="testCartLoading()" data-add-to-cart>🛒 Add to Cart</button>
+        </div>
+    </div>
+
+    <script src="branding-calculator-restored.js"></script>
+    <script>
+        function testPositionLoading() {
+            const container = document.getElementById('positions-container');
+            container.innerHTML = `
+                <div class="bc-loading-container">
+                    <div class="bc-loading-spinner"></div>
+                    <div class="bc-loading-text">Loading branding positions...</div>
+                </div>
+                <div class="bc-loading-skeleton">
+                    <div class="bc-skeleton-card">
+                        <div class="bc-skeleton-line"></div>
+                        <div class="bc-skeleton-line medium"></div>
+                    </div>
+                    <div class="bc-skeleton-card">
+                        <div class="bc-skeleton-line"></div>
+                        <div class="bc-skeleton-line short"></div>
+                    </div>
+                    <div class="bc-skeleton-card">
+                        <div class="bc-skeleton-line"></div>
+                        <div class="bc-skeleton-line medium"></div>
+                    </div>
+                </div>
+            `;
+            
+            // Simulate loading completion
+            setTimeout(() => {
+                container.innerHTML = `
+                    <div style="padding: 20px; text-align: center; color: #28a745;">
+                        ✅ Positions loaded successfully!
+                    </div>
+                `;
+            }, 2000);
+        }
+        
+        function testMethodLoading() {
+            const container = document.getElementById('methods-container');
+            container.innerHTML = `
+                <div class="bc-loading-container">
+                    <div class="bc-loading-spinner"></div>
+                    <div class="bc-loading-text">Loading branding methods...</div>
+                </div>
+                <div class="bc-loading-skeleton">
+                    <div class="bc-skeleton-card">
+                        <div class="bc-skeleton-line"></div>
+                        <div class="bc-skeleton-line short"></div>
+                    </div>
+                    <div class="bc-skeleton-card">
+                        <div class="bc-skeleton-line"></div>
+                        <div class="bc-skeleton-line medium"></div>
+                    </div>
+                    <div class="bc-skeleton-card">
+                        <div class="bc-skeleton-line"></div>
+                        <div class="bc-skeleton-line short"></div>
+                    </div>
+                </div>
+            `;
+            
+            // Simulate loading completion
+            setTimeout(() => {
+                container.innerHTML = `
+                    <div style="padding: 20px; text-align: center; color: #28a745;">
+                        ✅ Methods loaded successfully!
+                    </div>
+                `;
+            }, 1500);
+        }
+        
+        function testQuoteLoading() {
+            const container = document.getElementById('quote-container');
+            container.innerHTML = `
+                <div class="bc-loading-container">
+                    <div class="bc-loading-spinner"></div>
+                    <div class="bc-loading-text">Calculating your quote with actual Shopify prices...</div>
+                </div>
+            `;
+            
+            // Simulate loading completion
+            setTimeout(() => {
+                container.innerHTML = `
+                    <div style="padding: 20px; text-align: center; color: #28a745;">
+                        ✅ Quote calculated successfully!<br>
+                        <small>💰 Calculated using actual Shopify store prices</small>
+                    </div>
+                `;
+            }, 3000);
+        }
+        
+        function testCartLoading() {
+            const btn = document.querySelector('[data-add-to-cart]');
+            const originalText = btn.innerHTML;
+            
+            // Show loading state
+            btn.disabled = true;
+            btn.innerHTML = `
+                <div style="display: inline-flex; align-items: center; gap: 8px;">
+                    <div style="width: 16px; height: 16px; border: 2px solid #ffffff40; border-top: 2px solid #ffffff; border-radius: 50%; animation: bc-spin 1s linear infinite;"></div>
+                    Adding to Cart...
+                </div>
+            `;
+            
+            // Simulate completion
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = `✅ Added to Cart!`;
+                btn.style.background = '#28a745';
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '#0077be';
+                }, 2000);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

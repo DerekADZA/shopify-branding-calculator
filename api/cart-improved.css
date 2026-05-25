@@ -1,0 +1,48 @@
+/* Improved Cart Grid Layout */
+
+.cart-details-header {
+    padding: 20px 0;
+    display: grid;
+    /* Better balanced columns: Product stays same, others get better proportions */
+    grid-template-columns: 1fr 0.6fr 0.7fr 0.7fr 0.4fr;
+    margin-bottom: 35px;
+    border-bottom: 1px solid rgb(var(--borderColor));
+}
+
+.cart-details-item {
+    display: grid;
+    /* Match the header layout */
+    grid-template-columns: 1fr 0.6fr 0.7fr 0.7fr 0.4fr;
+    padding-bottom: 30px;
+    align-items: center;
+}
+
+/* Responsive breakpoints - maintain the improved proportions */
+@media screen and (max-width:1440px) {
+    .cart-details-header,
+    .cart-details-item {
+        /* Slightly adjusted for smaller screens */
+        grid-template-columns: 1fr 0.6fr 0.7fr 0.7fr 0.45fr;
+    }
+}
+
+@media screen and (max-width:991px) {
+    .cart-details-header,
+    .cart-details-item {
+        /* Hide price and remove columns on tablets, keep better spacing for remaining */
+        grid-template-columns: 1fr 0.8fr 0.6fr;
+    }
+}
+
+@media screen and (max-width:767px) {
+    .cart-details-header {
+        /* Mobile: Product and Total only */
+        grid-template-columns: 1fr auto;
+        padding: 15px 0;
+    }
+    .cart-details-item {
+        /* Mobile: Product and Total only */
+        grid-template-columns: 1fr 0.5fr;
+        align-items: flex-start;
+    }
+}

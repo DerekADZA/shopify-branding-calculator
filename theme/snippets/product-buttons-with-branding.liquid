@@ -1,0 +1,328 @@
+{% comment %}
+  Product buttons with integrated branding calculator button
+  Usage: {% render 'product-buttons-with-branding', block: block, product: product, current_variant: current_variant, formid: formid, stickyProduct: stickyProduct %}
+{% endcomment %}
+
+{% liquid
+  assign preorder = false
+  if settings.enable_preorder and current_variant.inventory_policy == 'continue' and current_variant.inventory_quantity <= 0
+    assign preorder = true
+  endif
+
+  # Defaults (for backward compatibility)
+  assign show_branding       = block.settings.show_branding_button  | default: true
+  assign branding_label      = block.settings.branding_button_label  | default: 'Brand this product'
+  assign branding_qty        = block.settings.branding_default_qty   | default: '50'
+  assign branding_full_width = block.settings.branding_full_width    | default: false
+  assign hide_metafield      = block.settings.hide_if_metafield_false| default: 'skip.skip'
+
+  if block.settings.show_branding_button == nil
+    assign show_branding = true
+  endif
+
+  # Metafield gate
+  assign should_hide_branding = false
+  if hide_metafield != 'skip.skip'
+    assign metafield_parts = hide_metafield | split: '.'
+    if metafield_parts.size == 2
+      assign namespace = metafield_parts[0]
+      assign key       = metafield_parts[1]
+      assign metafield_value = product.metafields[namespace][key]
+      if metafield_value == false or metafield_value == 'false'
+        assign should_hide_branding = true
+      endif
+    endif
+  endif
+
+  assign container_id = 'pdp-actions-' | append: section.id | append: '-' | append: product.id
+%}
+
+
+
+{% if block.type == 'buttons' %}
+  <div id="{{ container_id }}"
+       class="pdp-action-wrapper{% if stickyProduct %} pdp-form-action-wrapper{% endif %}{% if show_branding and should_hide_branding == false %} button-group{% endif %}">
+
+    {%- comment -%} Sticky quantity controls (visible only when sticky) {%- endcomment -%}
+    {% if stickyProduct %}
+      <div class="product-quantity-wrapper" data-sticky-qty>
+        <div class="product-quantity-inner product-quantity" data-quantity-wrapper>
+          <button type="button"
+                  class="quantity-button no-js-hidden"
+                  data-sticky-qty-decrement
+                  title="{{ 'products.product.quantity.decrease' | t }}">
+            <span class="hidden">{{ 'products.product.quantity.decrease' | t }}</span>
+            <svg width="10" height="10" viewBox="0 0 14 14" aria-hidden="true"><rect x="6" transform="matrix(0 -1 1 0 0 14)" width="2.1" height="14"></rect></svg>
+          </button>
+
+          <input
+            type="number"
+            class="quantity-input product-quantity"
+            name="quantity"
+            value="{{ product.selected_or_first_available_variant.quantity_rule.min | default: 1 }}"
+            min="{{ product.selected_or_first_available_variant.quantity_rule.min | default: 1 }}"
+            step="{{ product.selected_or_first_available_variant.quantity_rule.increment | default: 1 }}"
+            {% if product.selected_or_first_available_variant.quantity_rule.max != null %}
+              max="{{ product.selected_or_first_available_variant.quantity_rule.max }}"
+            {% endif %}
+            data-sticky-quantity-input
+            aria-label="{{ 'products.product.quantity.label' | t }}"
+          >
+
+          <button type="button"
+                  class="quantity-button no-js-hidden"
+                  data-sticky-qty-increment
+                  title="{{ 'products.product.quantity.increase' | t }}">
+            <span class="hidden">{{ 'products.product.quantity.increase' | t }}</span>
+            <svg width="10" height="10" viewBox="0 0 14 14" aria-hidden="true"><polygon points="14,6 8,6 8,0 6,0 6,6 0,6 0,8 6,8 6,14 8,14 8,8 14,8 "></polygon></svg>
+          </button>
+        </div>
+      </div>
+    {% endif %}
+
+    {%- comment -%} Add to Cart Button {%- endcomment -%}
+    <button
+      type="submit"
+      {% unless stickyProduct %}
+        id="ProductSubmitButton-{{ section.id }}-{{ product.id }}"
+      {% endunless %}
+      name="add"
+      class="{% if stickyProduct %}medium-btn button{% else %}large-btn button{% endif %}{% if settings.enable_button_shadow %} button-shadow{% endif %}{% if settings.enable_terms_checkbox and settings.terms_conditions_text != blank %} disabled-button{% endif %}"
+      {% if stickyProduct %} data-form="{{ formid }}" {% endif %}
+      data-add-to-cart
+      {% if settings.Cart_type == 'drawer' %}
+        data-side-drawer-open
+      {% endif %}
+      {% if current_variant.available == false %} disabled="true" {% endif %}
+      {% unless current_variant.available %} disabled {% endunless %}
+    >
+      {%- if current_variant == null -%}
+      
+       <span data-addtocart-text data-submit-button data-add-text="{{ 'products.product.add_to_cart' | t }}" data-sold-text="{{ 'products.product.sold_out' | t }}">{{ 'products.product.unavailable' | t }}</span>
+      {%- else -%}
+      {%- unless current_variant.available -%}
+      <span data-addtocart-text data-submit-button data-add-text="{{ 'products.product.add_to_cart' | t }}" data-sold-text="{{ 'products.product.sold_out' | t }}">{{ 'products.product.sold_out' | t }}</span>
+      {%- else -%}
+      {%- if preorder -%}
+      <span data-addtocart-text data-submit-button data-add-text="{{ 'products.product.add_to_cart' | t }}" data-sold-text="{{ 'products.product.sold_out' | t }}">{{ 'products.product.preorder' | t }}</span>
+      {%- else -%}
+      <span data-addtocart-text data-submit-button data-add-text="{{ 'products.product.add_to_cart' | t }}" data-sold-text="{{ 'products.product.sold_out' | t }}">{{ 'products.product.add_to_cart' | t }}</span>
+      {%- endif -%}
+      {%- endunless -%}
+      {%- endif -%}
+    </button>
+
+    {%- comment -%} Branding Calculator Button {%- endcomment -%}
+    {%- if show_branding and should_hide_branding == false -%}
+      <button
+        type="button"
+        class="large-btn button{% if settings.enable_button_shadow %} button-shadow{% endif %}{% if branding_full_width %} full-width{% endif %} branding-btn"
+        data-bc-open
+        data-product-id="{{ product.id }}"
+        data-variant-id="{{ current_variant.id }}"
+        data-qty="{{ branding_qty }}"
+        onclick="openBrandingCalculator({{ product.id }})"
+      >
+        {{ branding_label }}
+      </button>
+    {%- endif -%}
+  </div>
+
+  {% unless stickyProduct %}
+    {%- if block.settings.show_dynamic_checkout and current_variant.available -%}
+      <div class="pdp-action-wrapper">
+        {{ form | payment_button }}
+      </div>
+    {%- endif -%}
+  {% endunless %}
+
+  {%- comment -%} Additional button options (multipliers) {%- endcomment -%}
+  {%- if block.settings.add_multipliers != blank -%}
+    <div class="product-form__multipliers">
+      {%- assign multipliers = block.settings.add_multipliers | split: ',' -%}
+      {%- for multiplier in multipliers -%}
+        {%- assign clean_multiplier = multiplier | strip -%}
+        {% if clean_multiplier != blank %}
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            onclick="updateQuantity({{ clean_multiplier }})"
+          >
+            +{{ clean_multiplier }}
+          </button>
+        {% endif %}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+
+  <style>
+    /* Layout when branding + ATC render together */
+    .button-group {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      align-items: stretch;
+    }
+    .button-group .large-btn {
+      flex: 1 1 50%;
+      min-width: 0;
+      width: calc(50% - 5px);
+      box-sizing: border-box;
+    }
+
+    /* Branding button style */
+    .branding-btn {
+      background-color: #4f46e5 !important;
+      color: #ffffff !important;
+      border: 1px solid #4f46e5 !important;
+    }
+    .branding-btn:hover {
+      background-color: #4338ca !important;
+      border-color: #4338ca !important;
+    }
+
+    /* Full width option */
+    .full-width { flex: 1 1 100% !important; width: 100% !important; }
+
+    /* Stack on mobile */
+    @media (max-width: 767px) {
+      .button-group { flex-direction: column; }
+      .button-group .large-btn { flex: none; width: 100%; }
+    }
+    /* Optional: ensure sticky wrapper content is allowed to show on <1200px */
+    @media screen and (max-width:1199px) {
+      .product-right-content-sticky-inner > .pdp-form-action-wrapper { display: block !important; }
+    }
+
+    /* Multipliers */
+    .product-form__multipliers {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+      justify-content: center;
+    }
+    .product-form__multipliers .btn {
+      padding: 8px 16px;
+      font-size: 13px;
+      min-height: auto;
+      border-radius: 4px;
+    }
+  </style>
+
+  <script>
+    // Scope everything to this section to avoid duplicates on re-renders
+    (function(){
+      var container = document.getElementById('{{ container_id }}');
+      if (!container || container.dataset.init === '1') return;
+      container.dataset.init = '1';
+
+      function getSectionRoot() {
+        // product-info has this id format in your section
+        var info = document.getElementById('product-info-{{ section.id }}-{{ product.id }}');
+        return info ? info.closest('[data-product-content]') || document : document;
+      }
+      var root = getSectionRoot();
+
+      // Find the "real" product form quantity input
+      function getRealQtyInput() {
+        var form = root.querySelector('[data-type="add-to-cart-form"]');
+        return form ? form.querySelector('input[name="quantity"]') : null;
+      }
+
+      // Public function used by multiplier buttons
+      window.updateQuantity = function(multiplier) {
+        var realQty = getRealQtyInput();
+        if (realQty) {
+          var current = parseInt(realQty.value || '1', 10);
+          var next = current + parseInt(multiplier, 10);
+          if (isNaN(next) || next < 1) next = 1;
+          realQty.value = next;
+          realQty.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      };
+
+      // Branding launcher (unchanged behavior)
+      window.openBrandingCalculator = function(productId) {
+        var form       = root.querySelector('[data-type="add-to-cart-form"]');
+        var variantId  = form?.querySelector('input[name="id"]')?.value;
+        var qtyInput   = form?.querySelector('input[name="quantity"]');
+        var qty        = (qtyInput?.value && parseInt(qtyInput.value, 10) > 0) ? qtyInput.value : {{ branding_qty | json }};
+
+
+
+        if (window.brandingCalculator) {
+          window.brandingCalculator.open(productId, variantId, qty);
+        } else if (typeof window.BrandingCalculator !== 'undefined') {
+          window.BrandingCalculator.open(productId, variantId, qty);
+        } else if (window.openBrandingCalculatorModal) {
+          window.openBrandingCalculatorModal(productId, variantId, qty);
+        } else {
+          var existingBtn = root.querySelector('[data-bc-open]:not(.branding-btn)');
+          if (existingBtn) {
+            existingBtn.click();
+          } else {
+            var triggers = root.querySelectorAll('[onclick*="branding"], [data-branding], .branding-calculator-btn');
+            if (triggers.length) {
+              triggers[0].click();
+            }
+          }
+        }
+      };
+
+      // Sticky <-> real quantity sync (only if sticky quantity exists)
+      var stickyQty  = container.querySelector('[data-sticky-quantity-input]');
+      var decBtn     = container.querySelector('[data-sticky-qty-decrement]');
+      var incBtn     = container.querySelector('[data-sticky-qty-increment]');
+      var realQty    = getRealQtyInput();
+
+      if (stickyQty && realQty) {
+        var min  = parseInt(stickyQty.getAttribute('min')  || '1', 10);
+        var step = parseInt(stickyQty.getAttribute('step') || '1', 10);
+        var hasMax = stickyQty.hasAttribute('max');
+        var max  = hasMax ? parseInt(stickyQty.getAttribute('max'), 10) : null;
+
+        var clamp = function(val) {
+          var v = parseInt(val || '1', 10);
+          if (isNaN(v) || v < min) v = min;
+          if (hasMax && !isNaN(max) && v > max) v = max;
+          if (step > 1) {
+            var rem = (v - min) % step;
+            if (rem) v = v - rem + (rem >= step/2 ? step : 0);
+          }
+          return v;
+        };
+
+        // Initial sync: align sticky to real
+        stickyQty.value = realQty.value || stickyQty.value;
+
+        var syncToReal = function() {
+          realQty.value = stickyQty.value;
+          realQty.dispatchEvent(new Event('change', { bubbles:true }));
+        };
+        var syncToSticky = function() {
+          stickyQty.value = realQty.value;
+        };
+
+        decBtn && decBtn.addEventListener('click', function(){
+          var v = clamp((parseInt(stickyQty.value || '1',10) - step));
+          stickyQty.value = v;
+          syncToReal();
+        });
+
+        incBtn && incBtn.addEventListener('click', function(){
+          var v = clamp((parseInt(stickyQty.value || '1',10) + step));
+          stickyQty.value = v;
+          syncToReal();
+        });
+
+        stickyQty.addEventListener('input', function(){
+          stickyQty.value = clamp(stickyQty.value);
+          syncToReal();
+        });
+
+        realQty.addEventListener('input', syncToSticky);
+      }
+    })();
+  </script>
+{% endif %}

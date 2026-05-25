@@ -1,0 +1,328 @@
+{% comment %}
+  Branding Calculator Modal Shell — product pages only
+  Multi-variant support with full product data context
+{% endcomment %}
+{% if request.page_type == 'product' and product %}
+
+{% assign scheme_id = 'scheme-3e9f2c9c-2e5f-40a8-98d1-f872a9d5e5d1' %}
+{% assign scheme = settings.color_schemes[scheme_id].settings %}
+
+<style>
+  /* Calculator design tokens sourced from scheme_id */
+  #branding-calculator[data-bc]{
+    --bc-bg: {{ scheme.background }};
+    --bc-alt-bg: {{ scheme.alternate_background }};
+    --bc-text: {{ scheme.text }};
+    --bc-heading: {{ scheme.heading }};
+    --bc-link: {{ scheme.link_text }};
+    --bc-primary: {{ scheme.button_bg }};
+    --bc-primary-text: {{ scheme.button_text }};
+    --bc-primary-border: {{ scheme.button_border }};
+    --bc-primary-hover: {{ scheme.button_bg_hover }};
+    --bc-primary-text-hover: {{ scheme.button_text_hover }};
+    --bc-primary-border-hover: {{ scheme.button_border_hover }};
+    --bc-secondary: {{ scheme.secondary_button_bg }};
+    --bc-secondary-text: {{ scheme.secondary_button_text }};
+    --bc-secondary-border: {{ scheme.secondary_button_border }};
+    --bc-input-bg: {{ scheme.input_bg }};
+    --bc-input-text: {{ scheme.input_text }};
+    --bc-input-border: {{ scheme.input_border }};
+    --bc-line: {{ scheme.line_divider }};
+    --bc-card-bg: {{ scheme.card_bg }};
+    --bc-card-shadow: {{ scheme.card_shadow }};
+    --bc-rating: {{ scheme.rating_color }};
+    --bc-radius-card: 16px;
+    --bc-radius-button: 8px;
+  }
+
+  /* Multi-variant specific styles */
+  .variant-table {
+    border: 1px solid var(--bc-line);
+    border-radius: var(--bc-radius-card);
+    overflow: hidden;
+    margin: 1rem 0;
+  }
+
+  .variant-header {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--bc-alt-bg);
+    font-weight: 600;
+    border-bottom: 1px solid var(--bc-line);
+  }
+
+  .variant-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--bc-line);
+    align-items: center;
+  }
+
+  .variant-row:last-child {
+    border-bottom: none;
+  }
+
+  .variant-row.unavailable {
+    opacity: 0.5;
+    background: rgba(128, 128, 128, 0.1);
+  }
+
+  .size-label {
+    font-weight: 500;
+  }
+
+  .quantity-input input {
+    width: 80px;
+    padding: 0.5rem;
+    border: 1px solid var(--bc-input-border);
+    border-radius: 4px;
+    background: var(--bc-input-bg);
+    color: var(--bc-input-text);
+    text-align: center;
+  }
+
+  .stock-info {
+    font-size: 0.875rem;
+    color: var(--bc-text);
+  }
+
+  .stock-info.out-of-stock {
+    color: #e74c3c;
+    font-weight: 500;
+  }
+
+  .color-selector {
+    margin-bottom: 1.5rem;
+  }
+
+  .color-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .color-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--bc-input-border);
+    border-radius: var(--bc-radius-button);
+    cursor: pointer;
+    background: var(--bc-input-bg);
+    transition: all 0.2s ease;
+  }
+
+  .color-option:hover {
+    border-color: var(--bc-primary);
+  }
+
+  .color-option input[type="radio"] {
+    margin: 0;
+  }
+
+  .color-option input[type="radio"]:checked + .color-label {
+    font-weight: 600;
+  }
+
+  .selection-summary {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: var(--bc-alt-bg);
+    border-radius: var(--bc-radius-card);
+    text-align: center;
+  }
+
+  .single-variant {
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .single-variant .form-group {
+    max-width: 300px;
+    margin: 1rem auto;
+  }
+
+  .single-variant input {
+    width: 100px;
+    padding: 0.75rem;
+    border: 1px solid var(--bc-input-border);
+    border-radius: var(--bc-radius-button);
+    background: var(--bc-input-bg);
+    color: var(--bc-input-text);
+    text-align: center;
+    font-size: 1.1rem;
+  }
+
+  .quote-summary {
+    margin-bottom: 1.5rem;
+  }
+
+  .quote-product, .quote-line {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--bc-line);
+    align-items: center;
+  }
+
+  .quote-total {
+    text-align: right;
+    font-size: 1.25rem;
+    margin: 1rem 0;
+    padding: 1rem;
+    background: var(--bc-alt-bg);
+    border-radius: var(--bc-radius-card);
+  }
+
+  .quote-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 1.5rem;
+  }
+
+  .line-total {
+    font-weight: 600;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .variant-header,
+    .variant-row {
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem;
+    }
+
+    .stock-info {
+      grid-column: 1 / -1;
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+    }
+
+    .quote-product,
+    .quote-line {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+      text-align: left;
+    }
+
+    .line-total {
+      text-align: right;
+      font-size: 0.9rem;
+    }
+
+    .quote-actions {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<div id="branding-calculator" data-bc aria-hidden="true">
+  <div class="bc-overlay" data-bc-close tabindex="-1"></div>
+  <div class="bc-modal"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="bc-title"
+       aria-describedby="bc-desc">
+    <button class="bc-close" data-bc-close aria-label="Close calculator">&times;</button>
+    <div id="bc-root"><!-- JS mounts wizard here --></div>
+  </div>
+
+  {%- comment -%} Process branding metafields {%- endcomment -%}
+  {%- assign brandings_json = product.metafields.amrod.brandings.value | default: '[]' | parse_json -%}
+
+  {%- comment -%} Collect unique branding codes from nested methods {%- endcomment -%}
+  {%- assign _codes_str = '' -%}
+  {%- for b in brandings_json -%}
+    {%- for m in b.method -%}
+      {%- assign _code = m.brandingCode | default: m.code -%}
+      {%- if _code -%}
+        {%- assign _probe = '|' | append: _code | append: '|' -%}
+        {%- unless _codes_str contains _probe -%}
+          {%- assign _codes_str = _codes_str | append: _probe -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+  {%- assign _codes_arr = _codes_str | remove_first: '|' | split: '|' | uniq -%}
+
+  {%- comment -%} Positions metafield (may be blank) {%- endcomment -%}
+  {%- assign positions_arr = product.metafields.amrod.requiredbrandingpositions.value | default: '[]' | parse_json -%}
+
+  {%- comment -%} Fallback positions from brandings JSON (unique positionName) {%- endcomment -%}
+  {%- if positions_arr == blank or positions_arr.size == 0 -%}
+    {%- assign _pos_str = '' -%}
+    {%- for b in brandings_json -%}
+      {%- assign _p = b.positionName | default: b.position | default: b.name -%}
+      {%- if _p and _p != '' -%}
+        {%- assign _pp = '|' | append: _p | append: '|' -%}
+        {%- unless _pos_str contains _pp -%}
+          {%- assign _pos_str = _pos_str | append: _pp -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- assign positions_arr = _pos_str | remove_first: '|' | split: '|' | uniq -%}
+  {%- endif -%}
+
+<script type="application/json" id="bc-product-config">
+{
+  "productId": {{ product.id | json }},
+  "productTitle": {{ product.title | json }},
+  "productVendor": {{ product.vendor | json }},
+  "productHandle": {{ product.handle | json }},
+  "variantId": {{ product.selected_or_first_available_variant.id | json }},
+  "quantity": {{ cart.attributes.bc_last_qty | default: 1 | json }},
+
+  "variants": [
+    {% for variant in product.variants -%}
+    {
+      "id": {{ variant.id | json }},
+      "title": {{ variant.title | json }},
+      "price": {{ variant.price | divided_by: 100.0 | json }},
+      "available": {{ variant.available | json }},
+      "inventory_quantity": {{ variant.inventory_quantity | json }},
+      "option1": {{ variant.option1 | json }},
+      "option2": {{ variant.option2 | json }},
+      "option3": {{ variant.option3 | json }},
+      "sku": {{ variant.sku | json }},
+      "weight": {{ variant.weight | json }},
+      "compare_at_price": {% if variant.compare_at_price %}{{ variant.compare_at_price | divided_by: 100.0 | json }}{% else %}null{% endif %}
+    }{% unless forloop.last %},{% endunless %}
+    {%- endfor %}
+  ],
+
+  "optionNames": [
+    {% for option in product.options -%}
+      {{ option | json }}{% unless forloop.last %},{% endunless %}
+    {%- endfor %}
+  ],
+
+  "branding": {
+    "positions": {{ positions_arr | json }},
+    "allowedCodes": {{ _codes_arr | json }},
+    "inclusive": {{ product.metafields.amrod.inclusivebranding.value | default: '[]' | json }},
+    "brandings": {{ brandings_json | json }}
+  },
+
+  "rules": {
+    "min": {{ product.metafields.amrod.minimum | default: 0 | json }},
+    "max": {{ product.metafields.amrod.maximum | default: 0 | json }},
+    "increment": {{ product.metafields.amrod.incrementedby | default: 0 | json }}
+  },
+
+  "codes": {
+    "simple": {{ product.metafields.amrod.simplecode | json }},
+    "full": {{ product.metafields.amrod.fullcode | json }}
+  }
+}
+</script>
+
+</div>
+{% endif %}

@@ -1,0 +1,24 @@
+{% assign hide_key = block.settings.hide_if_metafield_false %}
+{% assign show_button = true %}
+
+{% if hide_key != blank and hide_key != 'skip.skip' %}
+  {% assign ns = hide_key | split: '.' | first %}
+  {% assign key = hide_key | split: '.' | last %}
+  {% assign mf = product.metafields[ns][key] %}
+  {% if mf != blank and mf == false %}
+    {% assign show_button = false %}
+  {% endif %}
+{% endif %}
+
+{% if show_button %}
+<button
+  class="button{% if block.settings.full_width %} button--full{% endif %}"
+  type="button"
+  data-bc-open
+  data-product-id="{{ product.id }}"
+  data-variant-id="{{ current_variant.id }}"
+  data-qty="{{ block.settings.default_qty | default: 50 }}"
+  {{ block.shopify_attributes }}>
+  {{ block.settings.label }}
+</button>
+{% endif %}

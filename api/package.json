@@ -1,0 +1,48 @@
+{
+  "name": "shopify-branding-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Branding calculator with Amrod API integration",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"nodemon server.js\" \"vite\"",
+    "dev:api": "nodemon server.js",
+    "dev:web": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "node server.js",
+    "test": "vitest"
+  },
+  "keywords": [
+    "shopify",
+    "branding",
+    "calculator",
+    "amrod",
+    "api"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@shopify/shopify-api": "^11.14.1",
+    "axios": "^1.11.0",
+    "body-parser": "^2.2.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "multer": "^2.0.2",
+    "node-cron": "^4.2.1",
+    "nodemailer": "^7.0.5",
+    "sharp": "^0.34.3"
+  },
+  "devDependencies": {
+    "@types/bootstrap": "^5.2.10",
+    "@types/jest": "^30.0.0",
+    "@types/jquery": "^3.5.32",
+    "concurrently": "^9.0.0",
+    "nodemon": "^3.1.10",
+    "typescript": "^5.8.3",
+    "vite": "^7.0.6",
+    "vitest": "^3.2.4"
+  }
+}
