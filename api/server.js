@@ -16,10 +16,14 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// CORS Configuration
+// CORS Configuration — add your store domains via ALLOWED_ORIGINS env var
+// e.g. ALLOWED_ORIGINS=https://your-store.co.za,https://your-store.myshopify.com
+const envOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',').map(o => o.trim())
+  : [];
+
 const allowedOrigins = [
-  'https://webrandstuff.co.za',
-  'https://webrandstuff.myshopify.com',
+  ...envOrigins,
   /\.myshopify\.com$/,
   /\.myshopifypreview\.com$/,
   /\.ngrok\.io$/,
